@@ -4,11 +4,10 @@
  */
 
 import { Command } from 'commander'
-import { z } from 'zod'
 import { defineCommand } from './factory.ts'
 import { stripTransportMeta } from './factory.ts'
 import type { OpaqueCommandHandle, CommandConfig, CommandIntent, JsonValue } from './factory.ts'
-import type { SchemaArgDefinition } from './lib/schema-args.ts'
+import type { SchemaArgDefinition } from './lib/json-schema-args.ts'
 import type { NamespaceEntry } from './namespaces.ts'
 
 // ---------------------------------------------------------------------------
@@ -258,10 +257,8 @@ function buildCommandParams (cmd: OpaqueCommandHandle): CliParameter[] {
 
   let jsonSchema: JsonSchemaNode | undefined
   let schemaRoot: JsonSchemaNode | undefined
-  if (attached?.config.input instanceof z.ZodType) {
-    const raw = stripTransportMeta(
-      z.toJSONSchema(attached.config.input, { reused: 'ref' }) as JsonValue
-    )
+  if (attached?.config.input != null && typeof attached.config.input === 'object') {
+    const raw = stripTransportMeta(attached.config.input as JsonValue)
     jsonSchema = raw as unknown as JsonSchemaNode
     schemaRoot = jsonSchema
   }
